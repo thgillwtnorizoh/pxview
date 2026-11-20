@@ -82,6 +82,10 @@ import com.android.build.OutputFile
 
 project.ext.react = [
     enableHermes: false,  // clean and rebuild if changing
+    // Standalone CI debug builds must ship their own JS bundle; normal
+    // developer debug builds still use Metro exactly as before.
+    bundleInDebug: project.hasProperty('pxviewCiStandalone'),
+    devDisabledInDebug: project.hasProperty('pxviewCiStandalone'),
 ]
 
 apply from: "../../node_modules/react-native/react.gradle"
@@ -147,6 +151,9 @@ android {
         // Separate test application: installable beside the original PxView R.
         // Keep the Java/manifest namespace unchanged for legacy RN 0.63 sources.
         applicationId "com.ugoira.pxviewr"
+        // Flag used only for CI standalone/debug APKs. Normal local debug
+        // builds retain React Native developer support and Metro.
+        buildConfigField "boolean", "PXVIEW_CI_STANDALONE", project.hasProperty('pxviewCiStandalone') ? "true" : "false"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 404

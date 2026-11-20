@@ -26,7 +26,8 @@ public class MainApplication extends Application implements ReactApplication {
   private final ReactNativeHost mReactNativeHost = new ReactNativeHost(this) {
     @Override
     public boolean getUseDeveloperSupport() {
-      return BuildConfig.DEBUG;
+      // CI APKs bundle JS locally and must not depend on Metro at startup.
+      return BuildConfig.DEBUG && !BuildConfig.PXVIEW_CI_STANDALONE;
     }
 
     @Override

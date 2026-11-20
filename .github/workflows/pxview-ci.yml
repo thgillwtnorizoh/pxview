@@ -168,12 +168,15 @@ jobs:
           test -x "$ANDROID_NDK_HOME/toolchains/arm-linux-androideabi-4.9/prebuilt/linux-x86_64/bin/arm-linux-androideabi-strip"
           printf 'ndk.dir=%s\n' "$ANDROID_NDK_HOME" >> local.properties
           # CI omits the optional Flipper debug UI, not React Native itself.
-          ./gradlew --no-daemon --stacktrace -PpxviewCiNoFlipper=true :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace -PpxviewCiNoFlipper=true -PpxviewCiStandalone=true :app:assembleDebug
       - name: Verify Android APK install identity
         run: |
           set -euo pipefail
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK_PATH"
+          # Prove the APK is standalone: a debug APK without this asset
+          # needs a Metro development server to display the application.
+          unzip -l "$APK_PATH" | grep -F 'assets/index.android.bundle'
           BADGING="$("$ANDROID_SDK_ROOT/build-tools/29.0.2/aapt" dump badging "$APK_PATH")"
           # APK identity is what Android uses to distinguish installed apps.
           printf '%s\n' "$BADGING" | grep -F "package: name='com.ugoira.pxviewr'"
